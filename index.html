@@ -14,7 +14,7 @@
 -->
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VEwj7A3hDuTLnJBjrfG1bFOyVpX2MNI5ZZI5N58fuH4=' 'sha256-4+Hm/C8eEyTPzl4E8FAjjIT277K8FVhTrAUZYehLwYc=' 'sha256-wiMI1lzPe9Q74hjboPPz+eCdiYuoYsX2okLRylQS2vg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data:; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VEwj7A3hDuTLnJBjrfG1bFOyVpX2MNI5ZZI5N58fuH4=' 'sha256-4+Hm/C8eEyTPzl4E8FAjjIT277K8FVhTrAUZYehLwYc=' 'sha256-OAaitd4/veIvLjcjuB4/lCorvXocrhYZ2wxevuwx18c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data:; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fdf8ff">
@@ -10163,14 +10163,20 @@ document.body.appendChild(nav);rShelfCards();
     if(put==null)throw new Error('復号した書籍の保存に失敗しました');
     const check=await brRawGet(k);if(brIsEncrypted(check)||!check||check.size!==blob.size){
       let restored=false;try{await brRawPut(k,raw);const back=await brRawGet(k);restored=brIsEncrypted(back)&&back.size===raw.size}catch(_){}
-      throw new Error(restored?'復号保存の検証に失敗したため、元の暗号データに戻しました':'復号保存の検証と暗号データの復元に失敗しました。パスコードを解除せず、すぐにバックアップしてください');
+      const failure=new Error(restored?'復号保存の検証に失敗したため、元の暗号データに戻しました':'復号保存の検証と暗号データの復元に失敗しました。パスコードを解除せず、すぐにバックアップしてください');if(!restored)failure.code='BR_RESTORE_UNSAFE';throw failure;
     }
     return true;
   }
   async function brTryDecryptBookKeys(keys){
-    const failed=[];
+    const failed=[],decrypted=[];
     for(const value of [...new Set(keys.map(String))]){
-      try{await brDecryptBookKey(value)}catch(err){
+      try{const before=await brRawGet(value),wasEncrypted=brIsEncrypted(before);await brDecryptBookKey(value);if(wasEncrypted)decrypted.push(value)}catch(err){
+        if(err&&err.code==='BR_RESTORE_UNSAFE'){
+          const rollbackFailed=[];for(const k of decrypted.slice().reverse())try{await brEncryptBookKey(k)}catch(re){rollbackFailed.push(k)}
+          if(rollbackFailed.length){applog('security','復号保存異常の後、先に復号した'+rollbackFailed.length+'冊を再暗号化できませんでした。パスコードを解除せずバックアップしてください','e');err.message+='。先に復号した'+rollbackFailed.length+'冊の再暗号化にも失敗しました。パスコードを解除せずバックアップしてください'}
+          else if(decrypted.length)applog('security','復号保存異常の後、先に復号した'+decrypted.length+'冊を再暗号化して保護を維持','w');
+          throw err;
+        }
         const entry=shelf().find(x=>String(x.k)===value),item={k:value,title:entry&&entry.t||value,error:err&&err.message||String(err)};
         failed.push(item);
         if(failed.length<=5)applog('security','書籍を復号できず暗号データを保持：'+item.title+' '+item.error,'e');
