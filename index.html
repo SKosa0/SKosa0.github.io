@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <!--
-  BookReader V5.4.0
+  BookReader V5.4.1
   Copyright (c) 2026 Kosa.
   Source-available under the BookReader NonCommercial Attribution License 1.1.
   You may use, modify, and redistribute this software for noncommercial purposes,
@@ -14,14 +14,14 @@
 -->
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VEwj7A3hDuTLnJBjrfG1bFOyVpX2MNI5ZZI5N58fuH4=' 'sha256-4+Hm/C8eEyTPzl4E8FAjjIT277K8FVhTrAUZYehLwYc=' 'sha256-OAaitd4/veIvLjcjuB4/lCorvXocrhYZ2wxevuwx18c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data:; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-dyx2DqdhjbK3TQXT12A1Ux+wTwOCDIPgabukqrq+x2I=' 'sha256-4+Hm/C8eEyTPzl4E8FAjjIT277K8FVhTrAUZYehLwYc=' 'sha256-R1pnFr42CAZbpKB9FnPHXPjZ6IhLHDj/tEfem/ZwA2A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data:; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fdf8ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>BookReader V5.4.0</title>
+<title>BookReader V5.4.1</title>
 <style>
 :root{--bg:#fdf8ff;--fg:#1c1b20;--sub:#48454e;--bar:#f1ecf4;--line:#cac4cf;--acc:#3569c8;--link:#3569c8;--md-pc:#e6deff;--md-opc:#180054;--md-sc:#e4dff8;--md-osc:#1b192c;--md-surf:#f7f2fa;--md-on-primary:#ffffff;--md-card-bg:#f7f2fa;--md-chip-bg:#e4dff8;--md-chip-fg:#1b192c;color-scheme:light;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="sepia"]):not([data-theme="oled"]){--bg:#141318;--fg:#e5e1e9;--sub:#cac4cf;--bar:#201f25;--line:#48454e;--acc:#cfbcff;--link:#cfbcff;--md-pc:#4d358a;--md-opc:#e6deff;--md-sc:#474459;--md-osc:#e4dff8;--md-surf:#1c1b20;--md-on-primary:#381e72;--md-card-bg:#26242b;--md-chip-bg:#474459;--md-chip-fg:#e4dff8;color-scheme:dark}}
@@ -2248,6 +2248,26 @@ function applog(ev,msg,lv){APPLOG.add(lv||'i',ev,msg)}
 /* 同じ内容が続くときは1回だけ記録する（自動スキャンの見送り理由など、何度も呼ばれる処理用） */
 function applogOnce(ev,msg,lv){const s=ev+'|'+msg;if(applogOnce.last===s)return;applogOnce.last=s;applog(ev,msg,lv)}
 const applogVal=x=>{if(x instanceof Error)return (x.name||'Error')+': '+(x.message||'')+(x.stack?' | '+String(x.stack).split('\n').slice(1,3).join(' ').trim():'');if(x&&typeof x==='object'){try{return JSON.stringify(x)}catch(_){return String(x)}}return String(x)};
+/* 起動時の蔵書点検・表紙処理などは、画面操作と重ならないよう順番に実行する。 */
+const startupTasks=[];let startupTaskBusy=false,startupTaskCurrent='',startupLastInput=Date.now(),startupPumpTimer=0;
+['pointerdown','touchstart','keydown','input'].forEach(type=>addEventListener(type,()=>{startupLastInput=Date.now()},{capture:true,passive:true}));
+function startupTaskBlocked(){return document.visibilityState==='hidden'||document.body.classList.contains('reading')||document.body.classList.contains('app-locked')||!!pending||!!window.__autoScanning||!!($('#sheet')&&$('#sheet').classList.contains('on'))}
+function requestStartupPump(delay=0){if(startupPumpTimer)return;startupPumpTimer=setTimeout(()=>{startupPumpTimer=0;pumpStartupTasks()},delay)}
+function scheduleStartupTask(name,run,delay=0){setTimeout(()=>{if(startupTaskCurrent===name||startupTasks.some(x=>x.name===name))return;startupTasks.push({name,run});requestStartupPump()},Math.max(0,delay))}
+function pumpStartupTasks(){
+  if(startupTaskBusy||!startupTasks.length)return;
+  if(startupTaskBlocked()){requestStartupPump(1000);return}
+  const quiet=Date.now()-startupLastInput;if(quiet<2200){requestStartupPump(Math.max(250,2200-quiet));return}
+  startupTaskBusy=true;
+  const job=startupTasks.shift();
+  startupTaskCurrent=job.name;
+  const run=async()=>{
+    if(startupTaskBlocked()||Date.now()-startupLastInput<2200){startupTasks.unshift(job);startupTaskBusy=false;startupTaskCurrent='';requestStartupPump(1000);return}
+    try{await job.run()}catch(e){try{applog('startup','起動時処理 '+job.name+' に失敗：'+applogVal(e),'w')}catch(_){}}
+    startupTaskBusy=false;startupTaskCurrent='';requestStartupPump(1800);
+  };
+  if(typeof requestIdleCallback==='function')requestIdleCallback(()=>run(),{timeout:1200});else setTimeout(run,0);
+}
 /* AndroidBridge（Java側）は変更せず、JavaScriptから呼ぶ部分だけを包んで「呼んだ操作・結果・かかった時間」を記録する。
    包めない環境では元のオブジェクトをそのまま使う。 */
 (function(){
@@ -2298,16 +2318,17 @@ const CVS={m:new Map(),pend:new Map(),ready:false,limit:400,maxBytes:80*1024*102
   async load(){
     for(let n=0;n<6;n++){
       try{
-        const ks=await IDB.crun('keys');
-        if(Array.isArray(ks)){
-          const keep=[];let total=0;
-          for(const k of ks){
-            const raw=await IDB.crun('get',k),u=typeof raw==='string'?raw:(raw&&typeof raw.u==='string'?raw.u:'');
-            if(!u){await IDB.crun('del',k);continue}
+        const entries=await IDB.centries();
+        if(Array.isArray(entries)){
+          const keep=[],remove=[];let total=0;
+          for(const [k,raw] of entries){
+            const u=typeof raw==='string'?raw:(raw&&typeof raw.u==='string'?raw.u:'');
+            if(!u){remove.push(k);continue}
             const size=this.bytes(u);keep.push({k,u,size,at:raw&&typeof raw==='object'?Number(raw.at)||0:0});total+=size;
           }
           keep.sort((a,b)=>a.at-b.at);
-          while(keep.length>this.limit||total>this.maxBytes){const old=keep.shift();total-=old.size;await IDB.crun('del',old.k)}
+          while(keep.length>this.limit||total>this.maxBytes){const old=keep.shift();if(!old)break;total-=old.size;remove.push(old.k)}
+          if(remove.length)await IDB.cdelMany(remove);
           keep.forEach(x=>this.m.set(x.k,x.u));this.ready=true;return true;
         }
       }catch(e){}
@@ -4516,6 +4537,8 @@ const IDB={open(){return this.db||(this.db=new Promise((res,rej)=>{
 }))},
   async run(m,k,v){try{const d=await this.open();return await new Promise((res,rej)=>{const t=d.transaction('b',m==='get'?'readonly':'readwrite'),r=m==='get'?t.objectStore('b').get(k):m==='put'?t.objectStore('b').put(v,k):t.objectStore('b').delete(k);t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}catch(e){return null}},
   async crun(m,k,v){try{const d=await this.open();return await new Promise((res,rej)=>{const t=d.transaction('c',(m==='get'||m==='all'||m==='keys')?'readonly':'readwrite'),o=t.objectStore('c'),r=m==='get'?o.get(k):m==='put'?o.put(v,k):m==='all'?o.getAll():m==='keys'?o.getAllKeys():o.delete(k);t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}catch(e){return null}},
+  async centries(){try{const d=await this.open();return await new Promise((res,rej)=>{const t=d.transaction('c','readonly'),q=t.objectStore('c').openCursor(),items=[];q.onsuccess=()=>{const c=q.result;if(!c){res(items);return}items.push([c.key,c.value]);c.continue()};q.onerror=()=>rej(q.error);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}catch(e){return null}},
+  async cdelMany(keys){if(!keys.length)return true;try{const d=await this.open();return await new Promise((res,rej)=>{const t=d.transaction('c','readwrite'),o=t.objectStore('c');keys.forEach(k=>o.delete(k));t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}catch(e){return false}},
   async inspectStore(storeName){
     try{
       const d=await this.open();
@@ -5568,7 +5591,7 @@ function libCheckSheet(){
   });
 }
 /* 起動から少し待って点検する（取り込み中・読書の読み込み中は待つ） */
-setTimeout(()=>libraryCheck(),2500);
+scheduleStartupTask('本棚の点検',()=>libraryCheck(),2500);
 /* 保存容量と、端末が消さない設定（永続化）になっているかを記録する */
 setTimeout(async()=>{try{const st=navigator.storage;if(!st)return;try{if(st.persist)await st.persist()}catch(_){}
   const e=st.estimate?await st.estimate():null,p=st.persisted?await st.persisted():false;
@@ -5636,15 +5659,18 @@ async function ensureCovers(force){
   }catch(err){CON.error(err)}
   cvBusy=false;if(n){applog('time','表紙の作り直し '+n+'冊 '+Math.round(performance.now()-tCv)+'ms');rShelfCards()}
 }
-(async()=>{
+(function(){
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-  await CVS.load();
-  try{const raw=LS.get('rd:shelf',[]);if(Array.isArray(raw)&&raw.some(e=>e&&e.cv))LS.set('rd:shelf',raw)}catch(e){}
-  rShelfCards();setTimeout(ensureCovers,1200);
-  if(!CVS.ready)setTimeout(async()=>{if(await CVS.load())rShelfCards()},5000);
+  rShelfCards();
+  scheduleStartupTask('表紙キャッシュの読み込み',async()=>{
+    const loaded=await CVS.load();
+    try{const raw=LS.get('rd:shelf',[]);if(Array.isArray(raw)&&raw.some(e=>e&&e.cv))LS.set('rd:shelf',raw)}catch(e){}
+    if(loaded)rShelfCards();
+    await ensureCovers();
+  },0);
 })();
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){cvTry={};cvAt={};setTimeout(ensureCovers,600)}});
-setInterval(()=>{try{if(document.visibilityState==='visible'&&!document.body.classList.contains('reading')&&shelf().filter(e=>e&&e.t).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,CVS.limit).some(e=>!e.cv))ensureCovers()}catch(e){}},30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){cvTry={};cvAt={};scheduleStartupTask('復帰後の表紙確認',()=>ensureCovers(),600)}});
+setInterval(()=>{try{if(document.visibilityState==='visible'&&!document.body.classList.contains('reading')&&shelf().filter(e=>e&&e.t).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,CVS.limit).some(e=>!e.cv))scheduleStartupTask('定期表紙確認',()=>ensureCovers())}catch(e){}},30000);
 /* V4.4Beta2: 表紙画像が壊れて読み込めない場合は破棄して自動で再生成する */
 document.addEventListener('error',ev=>{
   try{
@@ -5652,12 +5678,12 @@ document.addEventListener('error',ev=>{
     const u=t.getAttribute('src')||'';if(!/^data:image\//.test(u))return;
     const e=shelf().find(x=>x&&x.cv===u);if(!e)return;
     CVS.del(e.k);cvTry[e.k]=0;cvAt[e.k]=0;
-    setTimeout(()=>ensureCovers(true),500);
+    scheduleStartupTask('表紙の再生成',()=>ensureCovers(true),500);
   }catch(_){}
 },true);
 
 /* 表紙のキャッシュを読み終えてから整理する（読み終える前だと、すべての本を「表紙なし」と見なしてしまう） */
-setTimeout(function mt0(n=0){if(!CVS.ready&&n<10){setTimeout(()=>mt0(n+1),2000);return}if(document.body.classList.contains('reading')){setTimeout(()=>mt0(n),30000);return}maintain(false)},4000);
+scheduleStartupTask('本棚の整理',()=>maintain(false),4000);
 function backupSheet(){openSheet(sh=>{sh.appendChild(mkEl('h3','バックアップ'));
   sh.appendChild(mkEl('p','設定・読書位置・しおり・メモ・ハイライト・統計を保存します。EPUB本体を含めるとファイルが大きくなります。','note'));
   sh.appendChild(mkEl('p','注意：EPUB本体を含む ZIP には復号済みの書籍データが入ります。ZIP ファイル自体は暗号化されません。','note'));
@@ -6627,7 +6653,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 const LIC_TEXT={
 ja:{title:'ライセンス情報',
  h:['1. 著作権・クレジット表示','2. 利用条件','3. 禁止事項','4. 第三者ライブラリのライセンス','5. EPUBの利用とプライバシー','6. 問い合わせ先'],
- copy:['製作者：Kosa','X：@SKosa_0','Copyright © 2026 Kosa','Product：BookReader','Version：5.4.0','License：BookReader NonCommercial Attribution License 1.1（全文は配布物のLICENSEファイルを参照）','取り込んだ書籍ファイル（IndexedDB）と読書統計・目標・履歴・設定・生体認証／パスキー連携情報（localStorage / Android Keystore）はすべて端末内に保存され、外部へ送信されません。','改変版を配布する場合は、改変版であることを明確に表示してください。','Kosaの著作権表示・ライセンス表示を保持してください。'],
+ copy:['製作者：Kosa','X：@SKosa_0','Copyright © 2026 Kosa','Product：BookReader','Version：5.4.1','License：BookReader NonCommercial Attribution License 1.1（全文は配布物のLICENSEファイルを参照）','取り込んだ書籍ファイル（IndexedDB）と読書統計・目標・履歴・設定・生体認証／パスキー連携情報（localStorage / Android Keystore）はすべて端末内に保存され、外部へ送信されません。','改変版を配布する場合は、改変版であることを明確に表示してください。','Kosaの著作権表示・ライセンス表示を保持してください。'],
  allow:['許可する行為','個人・非商用目的での利用','個人の端末へのダウンロード','非商用目的での改変','本ライセンスと著作権表示を保持した非商用目的での再配布','任意の寄付・投げ銭は、利用や配布の対価・条件でない限り、それだけで商用利用とは扱いません。'],
  deny:['禁止する行為','商用利用（販売、有料提供、有料サポート、広告・アフィリエイト等の収益化、営利事業上の利用を含む）','会社・事業者等による社内利用を、業務上の利益・効率化等のために行うこと','Kosaの著作権表示・クレジット・ライセンス表示の削除または改変','製作者を偽る行為、または本ソフトウェア・改変版を自作したものとして表示する行為','改変版であることを明示せずに配布する行為','Kosaの名前・Xアカウント・クレジットを、Kosaが改変版や利用者を推薦・公認しているかのように表示する行為'],
  exc:'非営利団体による利用を含め、利用目的・実態から商用か判断しにくい場合、社内評価・研究利用、寄付・投げ銭など本ライセンスの境界に当たる場合は、利用前にKosaへ相談してください。明示的な許諾がない限り商用利用はできません。',
@@ -6636,7 +6662,7 @@ ja:{title:'ライセンス情報',
  contact:'連絡先：',back:'戻る',close:'閉じる'},
 en:{title:'License information',
  h:['1. Copyright and attribution','2. Terms of use','3. Prohibited actions','4. Third-party library licenses','5. EPUB use and privacy','6. Contact'],
- copy:['Creator: Kosa','X: @SKosa_0','Copyright © 2026 Kosa','Product: BookReader','Version: 5.4.0','License: BookReader NonCommercial Attribution License 1.1 (full text in the LICENSE file distributed with this software)','Imported book files (IndexedDB), reading stats, goals, history, settings, and biometric/passkey wrap metadata (localStorage / Android Keystore) are stored locally on your device and are never sent externally.','Clearly identify modified versions when distributing them.','Retain Kosa’s copyright, attribution, and license notices.'],
+ copy:['Creator: Kosa','X: @SKosa_0','Copyright © 2026 Kosa','Product: BookReader','Version: 5.4.1','License: BookReader NonCommercial Attribution License 1.1 (full text in the LICENSE file distributed with this software)','Imported book files (IndexedDB), reading stats, goals, history, settings, and biometric/passkey wrap metadata (localStorage / Android Keystore) are stored locally on your device and are never sent externally.','Clearly identify modified versions when distributing them.','Retain Kosa’s copyright, attribution, and license notices.'],
  allow:['Permitted','Personal and noncommercial use','Downloading to your own device','Modification for noncommercial purposes','Redistribution for noncommercial purposes, provided this license and copyright notices are retained','Voluntary donations or tips are not commercial use by themselves, provided they are not consideration for or a condition of access or distribution.'],
  deny:['Prohibited','Commercial use, including sale, paid access or support, advertising or affiliate monetization, and use in for-profit business operations','Internal use by a company or business for operational benefit, efficiency, or other business purposes','Removing or altering Kosa’s copyright, attribution, or license notices','Misrepresenting the creator or presenting this software or a modified version as your own work','Distributing a modified version without clearly identifying it as modified','Using Kosa’s name, X account, or attribution to imply that Kosa endorses or recommends a modified version or its distributor'],
  exc:'If the commercial or noncommercial nature of a use is unclear—including use by nonprofit organizations, internal evaluation or research, or donations and tips—contact Kosa before use. Commercial use is not permitted without explicit prior permission.',
@@ -6977,7 +7003,7 @@ function homeSettings(){
     const reloadBtn=mkEl('button','アプリを再読み込み');reloadBtn.type='button';reloadBtn.style.cssText='display:block;width:100%;margin:14px 0 0';reloadBtn.onclick=()=>{closeAll();location.reload()};sh.appendChild(reloadBtn);
     const licBtn=mkEl('button','ライセンス情報');licBtn.style.cssText='display:block;width:100%;margin:14px 0 0';licBtn.onclick=licenseSheet;sh.appendChild(licBtn);
     const credit=mkEl('div');credit.style.cssText='text-align:center;margin:16px 0 6px;opacity:.7;font-size:12px;line-height:1.7';
-    const creditItems=['製作者：Kosa','X：@SKosa_0','Copyright © 2026 Kosa','Product：BookReader','Version：5.4.0'];
+    const creditItems=['製作者：Kosa','X：@SKosa_0','Copyright © 2026 Kosa','Product：BookReader','Version：5.4.1'];
     const nativeVer=AppNative.getNativeVersion();
     if(nativeVer){
     creditItems.push('アプリ本体バージョン：'+nativeVer);
@@ -7451,7 +7477,7 @@ $('#shelfQuery').addEventListener('input',()=>{clearTimeout(window._shelfSearchT
 $('#bClearSearch').onclick=()=>{$('#shelfQuery').value='';rShelfCards()};
 $('#shelfQuery').addEventListener('keydown',e=>{if(e.key==='Escape'){$('#shelfQuery').value='';rShelfCards()}});
 updateBulkUI();
-setTimeout(()=>{loadCustomFonts();makeAutoBackup()},7000);
+scheduleStartupTask('フォントと自動バックアップ',async()=>{await loadCustomFonts();await makeAutoBackup()},7000);
 $('#bAutoFolder').onclick=()=>{S.auto=!S.auto;LS.set('rd:set',S);$('#bAutoFolder').textContent='シリーズ自動仕分け：'+(S.auto?'オン':'オフ');rShelfCards()};
 /* ---------- タイトルによる自動仕分け：フォルダ未所属の本を、シリーズ単位で実フォルダへ移動（プレビュー・個別選択・元に戻す付き） ---------- */
 
@@ -7577,7 +7603,7 @@ function folderRenameAuto(){
     LS.set('rd:fnFix','5.2.5');
   }catch(e){try{applog('folder','フォルダ名の自動整理に失敗：'+applogVal(e),'w')}catch(_){}}
 }
-setTimeout(folderRenameAuto,4500);
+scheduleStartupTask('フォルダ名の整理',()=>folderRenameAuto(),4500);
 /* ---------- V5.2.5：似た名前のフォルダをまとめる ----------
    同じ作品が、日本語の名前のフォルダとローマ字の名前のフォルダ（「やがて君になる」と「Yagate Kimi」）、
    大文字小文字・作者名付き（「citrus」と「Citrus Saburouta」）、副題・巻数の違い（「週に一度クラスメイトを買う話 ~ふ…」と「…買う話6 ~…」）
@@ -7737,7 +7763,7 @@ function folderMergeAuto(){
     if(ask.length)setTimeout(()=>{try{if(document.body.classList.contains('reading')||document.body.classList.contains('app-locked'))return;folderMergeSheet(folderMergePlan().filter(i=>!i.sure))}catch(_){}},1500);
   }catch(e){try{applog('folder','似た名前のフォルダの整理に失敗：'+applogVal(e),'w')}catch(_){}}
 }
-setTimeout(folderMergeAuto,3200);
+scheduleStartupTask('似たフォルダの整理',()=>folderMergeAuto(),3200);
 function folderRenameSheet(){
   const plan=folderRenamePlan();
   openSheet(sh=>{
@@ -9647,7 +9673,7 @@ applyUiMode();
 applyUi2();
 addEventListener('resize',()=>{if((S.ui||'auto')==='auto')applyUiMode()});
 applyLanguage();
-applog('app','起動 V5.4.0・起動まで'+Math.round(performance.now())+'ms・本'+shelf().length+'冊・'+innerWidth+'x'+innerHeight+'@'+(devicePixelRatio||1)+'・'+navigator.userAgent);
+applog('app','起動 V5.4.1・起動まで'+Math.round(performance.now())+'ms・本'+shelf().length+'冊・'+innerWidth+'x'+innerHeight+'@'+(devicePixelRatio||1)+'・'+navigator.userAgent);
 (function initAndroidLocalReader(){
   const ab=window.AndroidBridge;if(!ab)return;
   const fb=$('#bAddFolder');
@@ -9656,8 +9682,8 @@ applog('app','起動 V5.4.0・起動まで'+Math.round(performance.now())+'ms・
     $$('.home-add input.fin').forEach(inp=>{const lb=inp.closest('label');if(lb)lb.addEventListener('click',ev=>{ev.preventDefault();window.__noAutoUntil=Date.now()+20000;window.__autoScanning=false;ab.pickLocalFiles()})});
   }
   try{if(typeof ab.updateOk==='function')ab.updateOk()}catch(_){}
-  setTimeout(autoScanNow,1800);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')autoScanNow()});
+  scheduleStartupTask('連携フォルダの自動スキャン',()=>autoScanNow(),1800);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleStartupTask('復帰後の自動スキャン',()=>autoScanNow(),1200)});
 })();
 
 ;(function(){
@@ -10049,7 +10075,7 @@ document.body.appendChild(nav);rShelfCards();
 })();
 </script>
 <script id="br5Crypto">
-/* BookReader V5.4.0: defer auto-lock only while platform biometric prompts are active.
+/* BookReader V5.4.1: defer auto-lock only while platform biometric prompts are active.
    Encrypted hidden books + Android Keystore biometric unlock.
    Existing database/store names are kept. Book payloads are encrypted in-place in IndexedDB store b.
    No CSP directive is relaxed; this script is separately SHA-256 allow-listed. */
@@ -10626,7 +10652,7 @@ document.body.appendChild(nav);rShelfCards();
     try{document.body.classList.add('app-locked')}catch(_){} /* 起動直後から中身を見せない */
     setTimeout(()=>appLockNow('アプリ起動',true),80);
   }
-  applog('security','V5.4.0：ロック書籍のAES-GCM暗号化とAndroid生体認証連携を初期化');
+  applog('security','V5.4.1：ロック書籍のAES-GCM暗号化とAndroid生体認証連携を初期化');
 })();
 
 /* V5.2.4: アプリ全体の自動ロックを暗号化フォルダーの自動ロックから独立
