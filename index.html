@@ -14,7 +14,7 @@
 -->
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lEr+doKkkIjlG8awiUcPlrMvEw0BFTWPh8PoSmK+lxE=' 'sha256-O8eL84pcZ36ky7KaDBwF4a0/cqTjV8PIydI0gA6Sxz0=' 'sha256-Dr9IxAqmYrVcmjaMKNEF12nDFU7T/2gSvAiwZKPSL80=' 'sha256-R1pnFr42CAZbpKB9FnPHXPjZ6IhLHDj/tEfem/ZwA2A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data:; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lEr+doKkkIjlG8awiUcPlrMvEw0BFTWPh8PoSmK+lxE=' 'sha256-8xgwdGd5rHArIggy59JcgHOYRbRbmskWu/ZhBnb/m2Q=' 'sha256-Dr9IxAqmYrVcmjaMKNEF12nDFU7T/2gSvAiwZKPSL80=' 'sha256-R1pnFr42CAZbpKB9FnPHXPjZ6IhLHDj/tEfem/ZwA2A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data:; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fdf8ff">
@@ -5056,7 +5056,8 @@ function toggleFo(k){const o=LS.get('rd:fo',{});o[k]=!fopen(k);LS.set('rd:fo',o)
    一定以上（シートの高さの約3割・または速く払う）引いて離すと閉じ、足りなければ元に戻る。 */
 (function(){
   const sh=$('#sheet');if(!sh)return;
-  let s=null;
+  let s=null,closeTimer=0;
+  window.__cancelSheetDragClose=()=>{clearTimeout(closeTimer);closeTimer=0;sh.style.transition='';sh.style.translate='';const v=$('#veil');if(v)v.style.opacity=''};
   const canStart=ev=>{
     const t=(ev.composedPath&&ev.composedPath()[0])||ev.target;
     if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||'')||t.isContentEditable))return false;
@@ -5086,8 +5087,9 @@ function toggleFo(k){const o=LS.get('rd:fo',{});o[k]=!fopen(k);LS.set('rd:fo',o)
     sh.classList.remove('sh-drag');
     const veil=$('#veil');
     if(close){
-      sh.style.transition='translate .18s cubic-bezier(.3,0,.8,.15)';sh.style.translate='0 '+(h+40)+'px';
-      setTimeout(()=>{closeAll();sh.style.transition='';sh.style.translate='';if(veil)veil.style.opacity=''},170);
+      /* 指に追従する移動を先に完了させてから閉じる状態へ移す。translateを閉じるクラス変更と同時に消すと、アニメーション終端でシートが跳ねる。 */
+      clearTimeout(closeTimer);sh.style.transition='translate .18s cubic-bezier(.3,0,.8,.15),transform .2s cubic-bezier(.3,0,.8,.15),opacity .15s ease';sh.style.translate='0 '+(h+40)+'px';
+      closeTimer=setTimeout(()=>{closeAll();closeTimer=setTimeout(()=>{sh.style.transition='';sh.style.translate='';if(veil)veil.style.opacity='';closeTimer=0},220)},190);
       applog('ui','シートを下へスライドして閉じる');
     }else{
       sh.style.transition='translate .2s cubic-bezier(.2,.8,.2,1)';sh.style.translate='';if(veil)veil.style.opacity='';
@@ -5119,6 +5121,7 @@ function sheetScrollAt(ev,sh){
 function sheetScroller(sh){sh=sh||$('#sheet');return sh.querySelector(':scope>.sh-body,:scope>.cv-body')||sh}
 function openSheet(build,_replay){
   const sh=$('#sheet'),id=String(build);
+  if(typeof window.__cancelSheetDragClose==='function')window.__cancelSheetDragClose();
   if(!_replay){
     const prev=SHEET.cur&&(sh.classList.contains('on')||SHEET.clearT)?SHEET.cur:null;
     clearTimeout(SHEET.clearT);SHEET.clearT=0;
