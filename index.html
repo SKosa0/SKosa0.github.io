@@ -14,7 +14,7 @@
 -->
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lEr+doKkkIjlG8awiUcPlrMvEw0BFTWPh8PoSmK+lxE=' 'sha256-O8eL84pcZ36ky7KaDBwF4a0/cqTjV8PIydI0gA6Sxz0=' 'sha256-zhIGS8t28TcnKM7SienyeaqFcAheH/3hE2Mjq6TRswc=' 'sha256-R1pnFr42CAZbpKB9FnPHXPjZ6IhLHDj/tEfem/ZwA2A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data:; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lEr+doKkkIjlG8awiUcPlrMvEw0BFTWPh8PoSmK+lxE=' 'sha256-O8eL84pcZ36ky7KaDBwF4a0/cqTjV8PIydI0gA6Sxz0=' 'sha256-Dr9IxAqmYrVcmjaMKNEF12nDFU7T/2gSvAiwZKPSL80=' 'sha256-R1pnFr42CAZbpKB9FnPHXPjZ6IhLHDj/tEfem/ZwA2A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data:; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fdf8ff">
@@ -9765,8 +9765,11 @@ function renderHome(){const w=W();if(!w)return;let h=document.getElementById('kd
 if(!h){h=el('div');h.id='kdHome';const sh=document.getElementById('shelf');sh.parentNode.insertBefore(h,sh)}
 /* Rebuild only when what Home shows has changed: rShelfCards() fires for many unrelated reasons, and tearing the row down mid-scroll is what cut the carousel animation short. */
 let sig='';try{let dn=[localDateKey(new Date())];try{const st=getStats();dn=dn.concat(Object.keys(st.b).filter(k=>st.b[k]&&(st.b[k].done||st.b[k].s>0||st.b[k].p>0)).sort())}catch(_){}sig=JSON.stringify([ja,HOME.sort||'recent',dn,books().map(e=>[e.k,e.t,e.at||0,e.pct||0,e.ad||0,e.cv?e.cv.length:0]),groups().filter(g=>g.books&&g.books.length).map(g=>[g.name,g.books.map(e=>e.k+(e.cv?e.cv.length:0))]),secOpen,!!LS.get('rd:showHiddenInRecent',false)])}catch(e){sig=String(Date.now())}
-if(h._sig===sig&&h.firstChild)return;h._sig=sig;
-const oldRow=h.querySelector('.kd-row.foc'),keep=oldRow?{ck:oldRow._ck,sl:oldRow._sl}:null;if(oldRow&&oldRow._ro)oldRow._ro.disconnect();
+const oldRow=h.querySelector('.kd-row.foc');
+/* Progress/stat updates can arrive while the cover carousel is still moving. Keep its DOM alive until scrolling settles; replacing the row mid-snap made covers jump and restart their focus animation. */
+if(h._sig!==sig&&oldRow&&oldRow._scrolling){clearTimeout(h._pendingRender);h._pendingRender=setTimeout(()=>{if(!oldRow._scrolling)renderHome()},240);return}
+if(h._sig===sig&&h.firstChild)return;clearTimeout(h._pendingRender);h._pendingRender=0;h._sig=sig;
+const keep=oldRow?{ck:oldRow._ck,sl:oldRow._sl}:null;if(oldRow&&oldRow._ro)oldRow._ro.disconnect();
 h.textContent='';
 const topBar=el('div');topBar.id='kdTopBar';
 const s=el('button','',null);s.id='kdSearch';s.type='button';s.appendChild(svg('M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z'));s.firstChild.style.cssText='width:22px;height:22px;fill:currentColor';s.appendChild(el('span','',T.srch));
@@ -9821,7 +9824,7 @@ for(let i=0;i<items.length;i++){const f=Math.max(0,1-Math.abs(xs[i]-cx)/(wide()?
 if(q!==cache[i]){cache[i]=q;const c=items[i];c.style.setProperty('--f',(q/500).toFixed(3));c.style.setProperty('--z',String(q))}}
 r._ck=items[bi]&&items[bi].dataset.k;sl=r.scrollLeft};
 const req=()=>{if(!raf)raf=requestAnimationFrame(upd)};
-r.addEventListener('scroll',()=>{if(r.clientWidth)r._sl=r.scrollLeft;req()},{passive:true});
+r.addEventListener('scroll',()=>{if(r.clientWidth)r._sl=r.scrollLeft;r._scrolling=true;clearTimeout(r._scrollEnd);r._scrollEnd=setTimeout(()=>{r._scrolling=false;if(h._pendingRender){clearTimeout(h._pendingRender);h._pendingRender=setTimeout(()=>renderHome(),0)}},180);req()},{passive:true});
 let vis=false;
 const onResize=()=>{const w=r.clientWidth;if(!w){vis=false;return}if(!vis){vis=true;meas();restore(w)}else meas();upd()};
 if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(onResize);try{ro.observe(r,{box:'border-box'})}catch(e){ro.observe(r)}r._ro=ro}else{const fallback=()=>requestAnimationFrame(onResize);addEventListener('resize',fallback);addEventListener('orientationchange',fallback);document.addEventListener('visibilitychange',fallback);r._ro={disconnect(){removeEventListener('resize',fallback);removeEventListener('orientationchange',fallback);document.removeEventListener('visibilitychange',fallback)}}}
