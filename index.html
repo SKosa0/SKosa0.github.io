@@ -29,10 +29,10 @@
        5. Motion / Contrast / Native Feel / Labs (script#br604-motion-lifecycle ~ script#brLabsPlusVanilla)
      ========================================================================== -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6vYceOeaEfn8nM/x+5upPCvuAQKVvaEpKmHi8D1lx1k=' 'sha256-4kIoaToVdshI6dasVGx3oQyjkdIZl1QFXu3GFIomGzM=' 'sha256-5XR70sA9I/LduZKUf0oZQBDrgmNJXISpBgHtSRlu/LM=' 'sha256-l56zsU+sl32UmV7dakYyzf3zKQubBO5WaVdTZlI21Yo=' 'sha256-+UZfNDYz1q1qgqEL+7rIwiDaTP+dmje2Y19tCOjfepI=' 'sha256-hiG5CCRBvFBZsq/2xaTMk+HrjgbRmwcHBAgJK0/gW9E=' 'sha256-3TVeV9wJyP9n1x6j2an0AWfIbVKmppciol1wW9JQJVU=' 'sha256-cSu6snNC4gelSrLNEgMDsK1rygtoQYmwRYEIL82v1a0=' 'sha256-XrGweAhv84D6nZf/TFDZKNlSijXRh0SzLsGlEstbqUA=' 'sha256-lRyILm1e9/bZE/QlQRcBdCIkCrvhrYqvIf3jpDJl7vw=' 'sha256-nwZd+ThqsD2bh50RW0PZcIMDLH5xfCtEbmI9DfqtBjA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data: ws:; frame-src 'none'; child-src 'none'; worker-src 'self' blob:; manifest-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6vYceOeaEfn8nM/x+5upPCvuAQKVvaEpKmHi8D1lx1k=' 'sha256-4kIoaToVdshI6dasVGx3oQyjkdIZl1QFXu3GFIomGzM=' 'sha256-5XR70sA9I/LduZKUf0oZQBDrgmNJXISpBgHtSRlu/LM=' 'sha256-l56zsU+sl32UmV7dakYyzf3zKQubBO5WaVdTZlI21Yo=' 'sha256-5vMDyfxF18fBW9n0UbUkBSjLqucTHzwv+uUXKAIcQpk=' 'sha256-hiG5CCRBvFBZsq/2xaTMk+HrjgbRmwcHBAgJK0/gW9E=' 'sha256-3TVeV9wJyP9n1x6j2an0AWfIbVKmppciol1wW9JQJVU=' 'sha256-cSu6snNC4gelSrLNEgMDsK1rygtoQYmwRYEIL82v1a0=' 'sha256-XrGweAhv84D6nZf/TFDZKNlSijXRh0SzLsGlEstbqUA=' 'sha256-lRyILm1e9/bZE/QlQRcBdCIkCrvhrYqvIf3jpDJl7vw=' 'sha256-nwZd+ThqsD2bh50RW0PZcIMDLH5xfCtEbmI9DfqtBjA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data: ws:; frame-src 'none'; child-src 'none'; worker-src 'self' blob:; manifest-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
-<meta name="bookreader-index-fingerprint" content="fd3b9e8d44dd3c5bc3e23a7b9cccd76beec402d1485020fb64cf07fd7ce59a46" data-algorithm="sha256-self-excluded">
+<meta name="bookreader-index-fingerprint" content="4cb46f48f1395d266fd6009cb04a889d283687b25a4284cec7e9a5cbf989a90f" data-algorithm="sha256-self-excluded">
 <meta name="theme-color" content="#fdf8ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15450,10 +15450,8 @@ function secSettingsSheet(refresh){
   const reopen=()=>secSettingsSheet(refresh);
   openSheet(sh=>{
     sh.classList.add('settings-unified');
-    const back=document.createElement('button');back.type='button';back.className='ds-act';back.style.cssText='margin:0 0 8px;padding:8px 12px;width:auto';
-    back.append(miEl('arrow_back'),mkEl('b','戻る'));
-    back.onclick=()=>{if(typeof refresh==='function')refresh();else closeAll()};
-    sh.appendChild(back);
+    /* 戻るボタンはopenSheetの共通履歴機構に任せる。
+       親シートがない場合だけ、同じ見た目のフォールバックを後段で1つ追加する。 */
     sh.appendChild(mkEl('h3','非表示とパスコード'));
     const card=(title)=>{const c=mkEl('section','','br-set-card');if(title)c.appendChild(mkEl('h4',title,'ds-h'));sh.appendChild(c);return c};
     const actTo=(parent,ic,label,sub,fn,danger)=>{const b=document.createElement('button');b.type='button';b.className='ds-act'+(danger?' dng':'');b.appendChild(miEl(ic));const t=document.createElement('span');t.appendChild(mkEl('b',label));if(sub)t.appendChild(mkEl('small',sub));b.appendChild(t);b.onclick=fn;parent.appendChild(b)};
@@ -15496,6 +15494,17 @@ function secSettingsSheet(refresh){
       if(typeof window.brAppendBiometricSettings==='function')window.brAppendBiometricSettings(sh,reopen);
     }catch(error){try{applog('security','非表示とパスコード内の生体認証を表示できませんでした：'+(error&&error.message||error),'w')}catch(_){}}
   });
+  /* openSheetが親画面用の戻るボタンを挿入していない場合に限って追加する。
+     共通ボタンと個別ボタンが二重表示されることを防ぐ。 */
+  const sheet=$('#sheet');
+  if(sheet&&!sheet.querySelector(':scope > .sh-back')){
+    const back=document.createElement('button');
+    back.type='button';back.className='sh-back';
+    back.setAttribute('aria-label','1つ前に戻る');
+    back.append(miEl('chevron_left'),mkEl('span','戻る'));
+    back.onclick=()=>{if(typeof refresh==='function')refresh();else closeAll()};
+    sheet.prepend(back);
+  }
 }
 function secSettingsBox(refresh){
   const g=mkEl('section','','ds-group br-set-card');
@@ -18859,6 +18868,18 @@ html.exp-toast-stack #toast{opacity:0!important;pointer-events:none!important}
   html.exp-edge-light .library-book.br-edge-active::after,
   html.exp-edge-light .col-book.br-edge-active::after,html.exp-edge-light .kd-card.br-edge-active::after,
   html.exp-cover-reveal :is(.library-book>img,.col-book img,.kd-card img).br-cover-reveal{animation:none!important;transition:none!important}
+}
+
+
+/* V7.0.0: Non-display/passcode sheet top spacing and single back control. */
+/* Add breathing room below the drag handle so the title and all top controls sit lower together. */
+html.ui2 #sheet.settings-unified{
+  padding-top:18px!important;
+}
+@media (min-width:720px) and (min-height:440px){
+  html.ui2 body.pc-ui #sheet.settings-unified{
+    padding-top:28px!important;
+  }
 }
 
 </style>
