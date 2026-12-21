@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <!--
-  BookReader V7.0.0-rc1
+  BookReader V7.0.0BBeta10
   Copyright (c) 2026 Kosa.
   Source-available under the BookReader NonCommercial Attribution License 1.1.
   You may use, modify, and redistribute this software for noncommercial purposes,
@@ -29,15 +29,15 @@
        5. Motion / Contrast / Native Feel / Labs (script#br604-motion-lifecycle ~ script#brLabsPlusVanilla)
      ========================================================================== -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4kIoaToVdshI6dasVGx3oQyjkdIZl1QFXu3GFIomGzM=' 'sha256-5XR70sA9I/LduZKUf0oZQBDrgmNJXISpBgHtSRlu/LM=' 'sha256-6vYceOeaEfn8nM/x+5upPCvuAQKVvaEpKmHi8D1lx1k=' 'sha256-XrGweAhv84D6nZf/TFDZKNlSijXRh0SzLsGlEstbqUA=' 'sha256-cSu6snNC4gelSrLNEgMDsK1rygtoQYmwRYEIL82v1a0=' 'sha256-hiG5CCRBvFBZsq/2xaTMk+HrjgbRmwcHBAgJK0/gW9E=' 'sha256-lRyILm1e9/bZE/QlQRcBdCIkCrvhrYqvIf3jpDJl7vw=' 'sha256-nwZd+ThqsD2bh50RW0PZcIMDLH5xfCtEbmI9DfqtBjA=' 'sha256-rh5bS+s2JVwhe1Of2rbEnwwb7tXdUu7rv8ohwBwl/kw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data: ws:; frame-src 'none'; child-src 'none'; worker-src 'self' blob:; manifest-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6vYceOeaEfn8nM/x+5upPCvuAQKVvaEpKmHi8D1lx1k=' 'sha256-4kIoaToVdshI6dasVGx3oQyjkdIZl1QFXu3GFIomGzM=' 'sha256-5XR70sA9I/LduZKUf0oZQBDrgmNJXISpBgHtSRlu/LM=' 'sha256-hiG5CCRBvFBZsq/2xaTMk+HrjgbRmwcHBAgJK0/gW9E=' 'sha256-rh5bS+s2JVwhe1Of2rbEnwwb7tXdUu7rv8ohwBwl/kw=' 'sha256-cSu6snNC4gelSrLNEgMDsK1rygtoQYmwRYEIL82v1a0=' 'sha256-XrGweAhv84D6nZf/TFDZKNlSijXRh0SzLsGlEstbqUA=' 'sha256-lRyILm1e9/bZE/QlQRcBdCIkCrvhrYqvIf3jpDJl7vw=' 'sha256-nwZd+ThqsD2bh50RW0PZcIMDLH5xfCtEbmI9DfqtBjA=' 'sha256-pqFHcCk/0VkrFrpPCkkK3/5Nau8BSbJhRWKomuc3QZY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data: ws:; frame-src 'none'; child-src 'none'; worker-src 'self' blob:; manifest-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
-<meta name="bookreader-index-fingerprint" content="84404482f07b222f57505a1bfceccc091298e3c7621068ea69a81543f0ebaefc" data-algorithm="sha256-self-excluded">
+<meta name="bookreader-index-fingerprint" content="46cee2e4177b9151bcc6f9af8c34d6b9e86de53f6f81f286f0f93f72ea1627ec" data-algorithm="sha256-self-excluded">
 <meta name="theme-color" content="#fdf8ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>BookReader V7.0.0-rc1</title>
+<title>BookReader V7.0.0BBeta10</title>
 <!--
 BookReader versioning rules (fixed 9-digit versionCode)
 順序（同一 M.m.p 内）: Canary < ABeta < BBeta < CBeta < RC < 正式版（サフィックスなし）
@@ -101,7 +101,7 @@ body{font-family:var(--br-ui-font)!important;font-kerning:normal}
       <div><h1>ライブラリ</h1></div><button id="bAddMenu" type="button" aria-label="追加">＋ 追加</button><button id="bHomeSet" class="home-settings" aria-label="環境設定" title="環境設定"><svg class="mi" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="m388-80-20-126q-19-7-40-19t-37-25l-118 54-93-164 108-79q-2-9-2.5-20.5T185-480q0-9 .5-20.5T188-521L80-600l93-164 118 54q16-13 37-25t40-18l20-127h184l20 126q19 7 40.5 18.5T669-710l118-54 93 164-108 77q2 10 2.5 21.5t.5 21.5q0 10-.5 21t-2.5 21l108 78-93 164-118-54q-16 13-36.5 25.5T592-206L572-80H388Zm48-60h88l14-112q33-8 62.5-25t53.5-41l106 46 40-72-94-69q4-17 6.5-33.5T715-480q0-17-2-33.5t-7-33.5l94-69-40-72-106 46q-23-26-52-43.5T538-708l-14-112h-88l-14 112q-34 7-63.5 24T306-642l-106-46-40 72 94 69q-4 17-6.5 33.5T245-480q0 17 2.5 33.5T254-413l-94 69 40 72 106-46q24 24 53.5 41t62.5 25l14 112Zm44-210q54 0 92-38t38-92q0-54-38-92t-92-38q-54 0-92 38t-38 92q0 54 38 92t92 38Zm0-130Z"/></svg></button>
       <input id="libFileInput" class="fin" type="file" multiple accept=".epub,.zip,.cbz,.rar,.cbr,.txt,.pdf,application/epub+zip,application/zip,application/vnd.rar,application/x-rar-compressed,text/plain,application/pdf" hidden><input id="dirPicker" type="file" webkitdirectory directory multiple hidden>
     </div>
-
+    
     <div id="librarySearch"><input id="shelfQuery" type="search" placeholder="タイトルで検索" autocomplete="off"><button id="bClearSearch" type="button">クリア</button></div>
     <div class="lb-filters"><span id="libChips" class="chips"></span><span id="statusFilters" class="chips"></span><span id="tagFilters" class="chips"></span></div>
     <div class="home-tools"><button id="bNewFolder"><svg class="mi" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M550-320h60v-90h90v-60h-90v-90h-60v90h-90v60h90v90ZM140-160q-24 0-42-18.5T80-220v-520q0-23 18-41.5t42-18.5h281l60 60h339q23 0 41.5 18.5T880-680v460q0 23-18.5 41.5T820-160H140Zm0-60h680v-460H456l-60-60H140v520Zm0 0v-520 520Z"/></svg>フォルダ</button><button id="bAutoFolder">シリーズ自動仕分け：オン</button>
@@ -2139,9 +2139,36 @@ function maybeAutoOpenCurrentBook(reason){
   setTimeout(()=>{ambientLabel();if(S.expKeepAwake)window.__brWakeSync()},450);
 })();
 </script>
-<!-- Sync features disabled for V7.0.0-rc1. -->
 
-<!-- LAN sync QR helper disabled for V7.0.0-rc1. -->
-<!-- LAN sync interface and transport disabled for V7.0.0-rc1. -->
+
+
+
+<script id="brSyncDisabledGuard">/* LAN同期を一時的に完全無効化。読書・本棚・通常バックアップ機能には触れません。 */
+(()=>{
+  'use strict';
+  const bridge=window.AndroidBridge;
+  if(bridge){
+    try{if(typeof bridge.stopLanSyncHost==='function')bridge.stopLanSyncHost()}catch(_){}
+    try{
+      const blocked=/LanSync|LanReceivedBook|LanBook/i;
+      window.AndroidBridge=new Proxy(bridge,{
+        get(target,property){
+          if(typeof property==='string'&&(blocked.test(property)||property==='pickAndUploadLanBook'))return undefined;
+          return Reflect.get(target,property,target);
+        }
+      });
+    }catch(_){}
+  }
+  try{
+    const originalTranslate=tr;
+    tr=function(value){
+      if(String(value)==='データ・同期・取り込み'){
+        return (S.lang||'ja')==='en'?'Data & import':'データ・取り込み';
+      }
+      return originalTranslate(value);
+    };
+  }catch(_){}
+})();
+</script>
 </body>
 </html>
