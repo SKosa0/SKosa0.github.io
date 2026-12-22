@@ -29,10 +29,10 @@
        5. Motion / Contrast / Native Feel / Labs (script#br604-motion-lifecycle ~ script#brLabsPlusVanilla)
      ========================================================================== -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6vYceOeaEfn8nM/x+5upPCvuAQKVvaEpKmHi8D1lx1k=' 'sha256-4kIoaToVdshI6dasVGx3oQyjkdIZl1QFXu3GFIomGzM=' 'sha256-5XR70sA9I/LduZKUf0oZQBDrgmNJXISpBgHtSRlu/LM=' 'sha256-l56zsU+sl32UmV7dakYyzf3zKQubBO5WaVdTZlI21Yo=' 'sha256-rkawx6JYG08ddMCQ1pJr2puzHqjJLtKDQ1PGoglAhKw=' 'sha256-F1SFOQdInXe4P2Df/0VCLZyBHyRr924sS1E33lvWpz0=' 'sha256-3TVeV9wJyP9n1x6j2an0AWfIbVKmppciol1wW9JQJVU=' 'sha256-cSu6snNC4gelSrLNEgMDsK1rygtoQYmwRYEIL82v1a0=' 'sha256-XrGweAhv84D6nZf/TFDZKNlSijXRh0SzLsGlEstbqUA=' 'sha256-lRyILm1e9/bZE/QlQRcBdCIkCrvhrYqvIf3jpDJl7vw=' 'sha256-nwZd+ThqsD2bh50RW0PZcIMDLH5xfCtEbmI9DfqtBjA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data: ws:; frame-src 'none'; child-src 'none'; worker-src 'self' blob:; manifest-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6vYceOeaEfn8nM/x+5upPCvuAQKVvaEpKmHi8D1lx1k=' 'sha256-4kIoaToVdshI6dasVGx3oQyjkdIZl1QFXu3GFIomGzM=' 'sha256-5XR70sA9I/LduZKUf0oZQBDrgmNJXISpBgHtSRlu/LM=' 'sha256-l56zsU+sl32UmV7dakYyzf3zKQubBO5WaVdTZlI21Yo=' 'sha256-eQjVtx+y6VpZwueU/A9Cd0K6YXsV3cDL0VDxWujUJiA=' 'sha256-bfb91JWOKtU3yB67HAcjftnMPuJG6yKGNk1rVWv0erE=' 'sha256-3TVeV9wJyP9n1x6j2an0AWfIbVKmppciol1wW9JQJVU=' 'sha256-cSu6snNC4gelSrLNEgMDsK1rygtoQYmwRYEIL82v1a0=' 'sha256-XrGweAhv84D6nZf/TFDZKNlSijXRh0SzLsGlEstbqUA=' 'sha256-lRyILm1e9/bZE/QlQRcBdCIkCrvhrYqvIf3jpDJl7vw=' 'sha256-nwZd+ThqsD2bh50RW0PZcIMDLH5xfCtEbmI9DfqtBjA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data: ws:; frame-src 'none'; child-src 'none'; worker-src 'self' blob:; manifest-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
-<meta name="bookreader-index-fingerprint" content="e351714ca3054c471ab42662787e098887fb886d12020df67988820afafa57ef" data-algorithm="sha256-self-excluded">
+<meta name="bookreader-index-fingerprint" content="a2bf1b844a0e739cfa4307440f199754d4ebf88d0840438282dda273f9e6ddf5" data-algorithm="sha256-self-excluded">
 <meta name="theme-color" content="#fdf8ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12377,7 +12377,9 @@ function brRenderShelfCardsCore(){
 /* V7 RootCauseFix: initial shelf rendering is guarded. A single malformed local preference
    must never abort the remainder of the monolithic script and leave every control unwired. */
 function brShelfRenderFailure(error){
-  try{applog('error','本棚の描画を保護停止：'+applogVal(error),'e')}catch(_){}
+  const _msg=String((error&&(error.stack||error.message))||error||'unknown');
+  try{console.error('[BookReader] shelf render failed:',error)}catch(_){}
+  try{applog('error','本棚の描画を保護停止：'+_msg.slice(0,240),'e')}catch(_){}
   try{
     const el=document.getElementById('shelf');if(!el)return false;
     el.replaceChildren();
@@ -16299,13 +16301,9 @@ addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();importMany([...e.dataTransfer.files])});
 let rt;const stageResize=()=>{const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#sheet')&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;clearTimeout(rt);rt=setTimeout(restyle,120)};if(typeof ResizeObserver==='function'){new ResizeObserver(stageResize).observe($('#stage'))}else{addEventListener('resize',stageResize);addEventListener('orientationchange',stageResize)}
 const darkMQ=matchMedia('(prefers-color-scheme: dark)'),darkChange=()=>{applyTheme();applyAccentColor();restyle()};if(typeof darkMQ.addEventListener==='function')darkMQ.addEventListener('change',darkChange);else if(typeof darkMQ.addListener==='function')darkMQ.addListener(darkChange);
-applyTheme();
-applyAccentColor();
-applyUiMode();
-applyUiFont();
-applyUi2();
+for(const [_n,_fn] of [['applyTheme',applyTheme],['applyAccentColor',applyAccentColor],['applyUiMode',applyUiMode],['applyUiFont',applyUiFont],['applyUi2',applyUi2]]){try{_fn()}catch(_e){try{console.error('[BookReader] '+_n+' failed:',_e)}catch(_){}}}
 addEventListener('resize',()=>{const ae=document.activeElement;if(ae&&((ae.closest&&ae.closest('#sheet')&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))||ae.id==='sheet'))return;if((S.ui||'auto')==='auto')applyUiMode()});
-applyLanguage();
+try{applyLanguage()}catch(_e){try{console.error('[BookReader] applyLanguage failed:',_e)}catch(_){}}
 applog('app','起動 V7.0.0RC1・起動まで'+Math.round(performance.now())+'ms・本'+shelf().length+'冊・'+innerWidth+'x'+innerHeight+'@'+(devicePixelRatio||1)+'・'+navigator.userAgent);
 applog('storage','自動復旧：登録済みフォルダの再スキャン、選択済み書庫URIからの再構築、スキャン保留の自動再試行を有効化');
 (function initAndroidLocalReader(){
@@ -16775,7 +16773,7 @@ const libHidden=()=>tab==='home'&&!document.body.classList.contains('reading')&&
 const rscRun=function(){if(libHidden()){libDirty=true;post();return}libDirty=false;const r=orig.apply(this,arguments);post();return r};
 /* 1回の操作の中で本棚の描き直しが何度も呼ばれても、最後に1回だけ描き直す（結果は同じ） */
 let rscQ=false;
-window.rShelfCards=function(){if(rscQ)return;rscQ=true;queueMicrotask(()=>{rscQ=false;try{rscRun()}catch(e){CON.error(e)}})};
+window.rShelfCards=function(){if(rscQ)return;rscQ=true;queueMicrotask(()=>{rscQ=false;try{rscRun()}catch(e){CON.error(e);if(typeof brShelfRenderFailure==='function')try{brShelfRenderFailure(e)}catch(_){}}})};
 function set(k){
   if(k!=='home'&&k!=='lib')return false;
   document.documentElement.classList.remove('kd-scroll-hide');
@@ -16813,6 +16811,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAft
 window.addEventListener('pageshow',e=>{if(e&&e.persisted)refreshAfterResume('pageshow')},{passive:true});
 window.addEventListener('focus',()=>refreshAfterResume('focus'),{passive:true});
 window.addEventListener('storage',e=>{if(!e||!e.key||['rd:shelf','rd:folders','rd:home','rd:set'].includes(e.key))refreshAfterResume('storage')},{passive:true});
+if(!document.documentElement.classList.contains('ui2')&&typeof applyUi2==='function'){try{applyUi2()}catch(e){CON.error(e)}}
 document.body.appendChild(nav);postVisual();rShelfCards();
 const handleLaunchTarget=()=>{
   try{
