@@ -29,10 +29,10 @@
        5. Motion / Contrast / Native Feel / Labs (script#br604-motion-lifecycle ~ script#brLabsPlusVanilla)
      ========================================================================== -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6vYceOeaEfn8nM/x+5upPCvuAQKVvaEpKmHi8D1lx1k=' 'sha256-4kIoaToVdshI6dasVGx3oQyjkdIZl1QFXu3GFIomGzM=' 'sha256-5XR70sA9I/LduZKUf0oZQBDrgmNJXISpBgHtSRlu/LM=' 'sha256-l56zsU+sl32UmV7dakYyzf3zKQubBO5WaVdTZlI21Yo=' 'sha256-5vMDyfxF18fBW9n0UbUkBSjLqucTHzwv+uUXKAIcQpk=' 'sha256-hiG5CCRBvFBZsq/2xaTMk+HrjgbRmwcHBAgJK0/gW9E=' 'sha256-3TVeV9wJyP9n1x6j2an0AWfIbVKmppciol1wW9JQJVU=' 'sha256-cSu6snNC4gelSrLNEgMDsK1rygtoQYmwRYEIL82v1a0=' 'sha256-XrGweAhv84D6nZf/TFDZKNlSijXRh0SzLsGlEstbqUA=' 'sha256-lRyILm1e9/bZE/QlQRcBdCIkCrvhrYqvIf3jpDJl7vw=' 'sha256-nwZd+ThqsD2bh50RW0PZcIMDLH5xfCtEbmI9DfqtBjA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data: ws:; frame-src 'none'; child-src 'none'; worker-src 'self' blob:; manifest-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6vYceOeaEfn8nM/x+5upPCvuAQKVvaEpKmHi8D1lx1k=' 'sha256-4kIoaToVdshI6dasVGx3oQyjkdIZl1QFXu3GFIomGzM=' 'sha256-5XR70sA9I/LduZKUf0oZQBDrgmNJXISpBgHtSRlu/LM=' 'sha256-l56zsU+sl32UmV7dakYyzf3zKQubBO5WaVdTZlI21Yo=' 'sha256-/rdgAGA/+SHDQUjdIviVeT4nblaE/wfxYDI/mpbgjk8=' 'sha256-hiG5CCRBvFBZsq/2xaTMk+HrjgbRmwcHBAgJK0/gW9E=' 'sha256-3TVeV9wJyP9n1x6j2an0AWfIbVKmppciol1wW9JQJVU=' 'sha256-cSu6snNC4gelSrLNEgMDsK1rygtoQYmwRYEIL82v1a0=' 'sha256-XrGweAhv84D6nZf/TFDZKNlSijXRh0SzLsGlEstbqUA=' 'sha256-lRyILm1e9/bZE/QlQRcBdCIkCrvhrYqvIf3jpDJl7vw=' 'sha256-nwZd+ThqsD2bh50RW0PZcIMDLH5xfCtEbmI9DfqtBjA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: data: ws:; frame-src 'none'; child-src 'none'; worker-src 'self' blob:; manifest-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
-<meta name="bookreader-index-fingerprint" content="4cb46f48f1395d266fd6009cb04a889d283687b25a4284cec7e9a5cbf989a90f" data-algorithm="sha256-self-excluded">
+<meta name="bookreader-index-fingerprint" content="5a1308097523ba4e1e0198bde17b1de3a42e03af17386a6ae23d05bbcd36c819" data-algorithm="sha256-self-excluded">
 <meta name="theme-color" content="#fdf8ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1968,8 +1968,6 @@ html.ios #cv.ui #cvBot{
 /* Environment setting: adjustable global top spacing for app interface chrome.
    Device safe-area insets remain independent; book text/page-image margins are untouched. */
 :root{--ui-top-space:0px}
-.home-head{padding-top:max(0px,calc(env(safe-area-inset-top,0px) + 14px + var(--ui-top-space,0px)))!important}
-@media (max-height:500px) and (orientation:landscape){.home-head{padding-top:max(0px,calc(env(safe-area-inset-top,0px) + 8px + var(--ui-top-space,0px)))!important}}
 #top{top:max(0px,var(--ui-top-space,0px))!important}
 body.reading #top,body.pc-ui.reading #top{top:max(0px,calc(max(12px,env(safe-area-inset-top,0px)) + var(--ui-top-space,0px)))!important}
 #cvTop{top:max(0px,var(--ui-top-space,0px))!important}
@@ -2046,13 +2044,12 @@ html.ui2 #sheet .ds-group>.ds-h:not(:first-child){margin-top:14px;padding-top:14
    バーがステータスバーに重なっていた。また、iPad用のコミックのバーの消し方・本文の位置の指定がAndroidにも当たっていた。
    直し方：上端の余白を --sat（端末の余白、なければAndroidアプリの目安 --app-top）にまとめ、
    マイナスの調整は「余白の分だけ」減らせるようにして、12px（ホームなどは端末の余白）より上には行かないようにする */
-:root{--sat:max(env(safe-area-inset-top,0px),var(--app-top,0px))}
-body.reading #top,body.pc-ui.reading #top{top:max(12px,calc(max(12px,var(--sat)) + var(--ui-top-space,0px)))!important}
-body.comic #cvTop{top:max(12px,calc(max(12px,var(--sat)) + var(--ui-top-space,0px)))!important}
-#colView .col-top{top:max(12px,calc(max(12px,var(--sat)) + var(--ui-top-space,0px)))!important}
+:root{--sat:max(env(safe-area-inset-top,0px),var(--app-top,0px));--ui-chrome-top:max(12px,calc(max(12px,var(--sat)) + var(--ui-top-space,0px)))}
+body.reading #top,body.pc-ui.reading #top{top:var(--ui-chrome-top)!important}
+body.comic #cvTop{top:var(--ui-chrome-top)!important}
+#colView .col-top{top:var(--ui-chrome-top)!important}
 #colView #colBody{padding-top:max(calc(76px + var(--sat)),calc(88px + var(--sat) + var(--ui-top-space,0px)))!important}
-.home-head{padding-top:calc(var(--sat) + max(4px,calc(14px + var(--ui-top-space,0px))))!important}
-@media (max-height:500px) and (orientation:landscape){.home-head{padding-top:calc(var(--sat) + max(4px,calc(8px + var(--ui-top-space,0px))))!important}}
+.home-head{padding-top:var(--ui-chrome-top)!important}
 #side{padding-top:calc(var(--sat) + max(0px,var(--ui-top-space,0px)))!important}
 #selbar{top:calc(var(--sat) + max(4px,calc(8px + var(--ui-top-space,0px))))!important}
 #importStatus{top:calc(var(--sat) + max(6px,calc(14px + var(--ui-top-space,0px))))!important}
@@ -3343,6 +3340,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 /* Web Worker ZIP/EPUB engine: offloads JSZip.loadAsync, sigOf, and entry decompression off the main thread */
 function releaseZipWorker(z){if(z&&typeof z.__workerRelease==='function'){try{z.__workerRelease()}catch(_){}}}
 const IS_LOW_MEM_DEVICE=typeof navigator!=='undefined'&&((typeof navigator.deviceMemory==='number'&&navigator.deviceMemory<=4)||/Android/i.test(navigator.userAgent||''));
+/* One small source-file read may overlap the current import on devices with enough reported memory/CPU. Keep archive decompression and RAR memory limits conservative on Android. */
+const BR_IMPORT_PREFETCH_ENABLED=typeof navigator!=='undefined'&&Number(navigator.deviceMemory||0)>=4&&Number(navigator.hardwareConcurrency||0)>=6&&!(navigator.connection&&navigator.connection.saveData===true);
 const BR_ZIP_WORKER=(()=>{
   let workers=[],rr=0,nextId=1,nextZipId=1;
   const pending=new Map();
@@ -3512,7 +3511,7 @@ const applogVal=x=>{if(x instanceof Error)return (x.name||'Error')+': '+(x.messa
 /* 起動時の蔵書点検・表紙処理などは、画面操作と重ならないよう順番に実行する。 */
 const startupTasks=[];let startupTaskBusy=false,startupTaskCurrent='',startupLastInput=Date.now(),startupPumpTimer=0;
 ['pointerdown','touchstart','keydown','input'].forEach(type=>addEventListener(type,()=>{startupLastInput=Date.now()},{capture:true,passive:true}));
-function startupTaskBlocked(){return document.visibilityState==='hidden'||document.body.classList.contains('reading')||document.body.classList.contains('app-locked')||!!pending||!!window.__autoScanning||!!($('#sheet')&&$('#sheet').classList.contains('on'))}
+function startupTaskBlocked(){return document.visibilityState==='hidden'||document.body.classList.contains('reading')||document.body.classList.contains('app-locked')||!!pending||!!window.__autoScanning||!!window.__bulkImportUiHold||!!($('#sheet')&&$('#sheet').classList.contains('on'))}
 function requestStartupPump(delay=0){if((typeof window!=='undefined'&&window.__brDeletingAllData)||startupPumpTimer)return;startupPumpTimer=setTimeout(()=>{startupPumpTimer=0;if(!(typeof window!=='undefined'&&window.__brDeletingAllData))pumpStartupTasks()},delay)}
 function scheduleStartupTask(name,run,delay=0){if((typeof window!=='undefined'&&window.__brDeletingAllData))return;setTimeout(()=>{if((typeof window!=='undefined'&&window.__brDeletingAllData)||startupTaskCurrent===name||startupTasks.some(x=>x.name===name))return;startupTasks.push({name,run});requestStartupPump()},Math.max(0,delay))}
 function pumpStartupTasks(){
@@ -5215,7 +5214,7 @@ async function openBook0(f,opts){
     if(activeImportFolder&&!(recoveryMatch&&prevEntry&&prevEntry.f))shelfMeta.f=activeImportFolder;
     else if(!prevEntry){const sf=seriesFolderFor(title,key);if(sf){shelfMeta.f=sf;applog('series','シリーズ名で振り分け：'+title+' → 「'+sf+'」')}}
     if(!shelf().some(x=>x.k===key))shelfMeta.ad=Date.now(); /* 本棚に初めて追加した日時（「最近追加」用） */
-    shelfUp(key,shelfMeta,!isImportOnly);_afterShelf();
+    shelfUp(key,shelfMeta,!isImportOnly||!!window.__bulkImportUiHold);_afterShelf();
     if(isImportOnly&&typeof window.__brRecordImportBook==='function'){
       try{await window.__brRecordImportBook({type:isComic?'comic':'book',bookId:String(key||''),title:String(title||''),author:String(author||''),fileName:String(f&&f.name||''),sourceUri:String((srcRef&&srcRef.uri)||(activeLocalMeta&&activeLocalMeta.uri)||(f&&f.__brResolvedUri)||''),sourceType:String((srcRef&&srcRef.type)||(currentImportInner&&currentImportInner.type)||''),entryPath:String((srcRef&&(srcRef.path||srcRef.outerPath||srcRef.dir))||(currentImportInner&&(currentImportInner.path||currentImportInner.dir))||''),entryDirectory:String((srcRef&&srcRef.dir)||(currentImportInner&&currentImportInner.dir)||''),fileSize:Number(f&&f.size)||0,spineCount:spine.length,isComic:!!isComic,shelfKey:String(key||''),hasStoredSource:!!(shelfMeta.uri||shelfMeta.src||await IDB.has(key))})}catch(err){applog('storage','取り込み台帳への本の記録を保留：'+applogVal(err),'w')}
     }
@@ -5227,10 +5226,14 @@ async function openBook0(f,opts){
     /* 表紙がすでにある本を取り込み直したときは、表紙を作り直さない（大きなコミックでは1冊数秒かかっていた） */
     const hasCachedCover=!!(prevEntry&&(prevEntry.cv||CVS.m.get(key))&&(keepOld||(prevEntry.cvt||0)>=2));
     const runCover=()=>mkCover(man,opf,null,opfPath).then(cv=>{if(cv&&shelf().some(x=>x.k===key)){shelfUp(key,{cv,cvt:2},!isImportOnly);if(!isImportOnly&&!document.body.classList.contains('reading')&&!window.__bulkImportUiHold)rShelfCards()}return cv}).catch(err=>{CON.warn('Cover generation failed',err);return null});
-    const coverTask=hasCachedCover?Promise.resolve(prevEntry.cv||CVS.m.get(key)):(isImportOnly?runCover():(setTimeout(()=>{if(zip&&key)runCover()},350),Promise.resolve(null)));
+    /* During bulk intake, do not serialize/decode every cover before moving to the next book.
+       The dedicated cover-repair queue rebuilds missing covers from the durable book/source
+       after intake, while preserving the current cover immediately when one is already cached. */
+    const coverTask=hasCachedCover?Promise.resolve(prevEntry.cv||CVS.m.get(key)):(isImportOnly?Promise.resolve(null):(setTimeout(()=>{if(zip&&key)runCover()},350),Promise.resolve(null)));
     if(isImportOnly){
+      if(!hasCachedCover&&!window.__brImportCoverRepairQueued&&typeof scheduleStartupTask==='function'&&typeof ensureCovers==='function'){window.__brImportCoverRepairQueued=true;scheduleStartupTask('未生成表紙の作成',async()=>{window.__brImportCoverRepairQueued=false;await ensureCovers(true)},900)}
       bookSwitching=false;
-      /* Import flow does not need the parsed JSZip tree after metadata and cover are saved. */
+      /* Import-only mode stores metadata/source first; cover generation is queued separately. */
       await coverTask;zeroSolidCloseLazyWorker(zip&&zip.__brLazyComic);releaseZipWorker(zip);if(f&&f.__brPrebuiltZip)f.__brPrebuiltZip=null;if(!window.__bulkImportUiHold)rShelfCards();
       zip=null;spine=[];toc=[];texts=[];urlCache.clear();
       return true;
@@ -8350,28 +8353,97 @@ function brSnapshotRuntimeItem(snapshot,item){
   if(!rec)return null;
   return {uri:rec.uri,normalizedUri:rec.normalizedUri,name:rec.name,displayName:rec.displayName,size:rec.size,mtime:rec.mtime,treeUri:rec.treeUri,parentUri:rec.parentUri,webkitRelativePath:rec.relativePath,sourceKind:rec.sourceKind,privateCopy:rec.privateCopy,mimeType:rec.mimeType,__brSnapshotIndex:rec.index,sourceId:rec.sourceId};
 }
-async function brPersistImportSnapshot(snapshot){
-  if(!snapshot||!snapshot.id)return false;
-  snapshot.updatedAt=Date.now();snapshot.durable=true;
+const BR_IMPORT_PERSIST_INTERVAL_MS=1200;
+const brImportSnapshotPersistStates=new WeakMap();
+const brImportProgressPersistStates=new WeakMap();
+function brImportPersistState(map,snapshot){
+  let state=map.get(snapshot);
+  if(!state){state={lastWriteAt:0,retentionChecked:false,retentionPromise:null,writePromise:null,timer:0,dirty:false};map.set(snapshot,state)}
+  return state;
+}
+function brScheduleImportPersist(snapshot,state,kind,delay){
+  if(state.timer)return;
+  state.timer=setTimeout(()=>{
+    state.timer=0;
+    if(!state.dirty)return;
+    const task=kind==='snapshot'?brPersistImportSnapshot(snapshot,true):brPersistImportProgress(snapshot,true);
+    Promise.resolve(task).catch(err=>{try{applog('scan','取り込み記録の遅延保存に失敗：'+applogVal(err),'w')}catch(_){}});
+  },Math.max(50,delay||BR_IMPORT_PERSIST_INTERVAL_MS));
+}
+async function brPruneImportSnapshotHistory(snapshot){
   try{
-    await IDB.irun('put','snapshot:'+snapshot.id,snapshot);
     const keys=await IDB.irun('keys');
     if(Array.isArray(keys)){
-      const old=keys.filter(k=>String(k).startsWith('snapshot:')).map(k=>String(k)).filter(k=>k!=='snapshot:'+snapshot.id).sort();
-      while(old.length>=BR_IMPORT_SNAPSHOT_KEEP){const k=old.shift();await IDB.irun('delete',k);await IDB.irun('delete',String(k).replace(/^snapshot:/,'progress:'))}
+      const current='snapshot:'+snapshot.id;
+      const old=keys.filter(k=>String(k).startsWith('snapshot:')).map(String).filter(k=>k!==current).sort();
+      while(old.length>=BR_IMPORT_SNAPSHOT_KEEP){
+        const k=old.shift();
+        await IDB.irun('delete',k);
+        await IDB.irun('delete',String(k).replace(/^snapshot:/,'progress:'));
+      }
     }
+  }catch(err){
+    /* Retention cleanup is best-effort; never block importing a book because an old audit record could not be pruned. */
+    try{applog('scan','古い取り込み記録の整理を保留：'+applogVal(err),'w')}catch(_){}
+  }
+}
+async function brPersistImportSnapshot(snapshot,force){
+  if(!snapshot||!snapshot.id)return false;
+  const state=brImportPersistState(brImportSnapshotPersistStates,snapshot);
+  state.dirty=true;
+  if(state.writePromise){
+    if(force){await state.writePromise.catch(()=>false);return brPersistImportSnapshot(snapshot,true)}
+    brScheduleImportPersist(snapshot,state,'snapshot',BR_IMPORT_PERSIST_INTERVAL_MS);
+    return true;
+  }
+  if(!state.retentionChecked){
+    state.retentionChecked=true;
+    state.retentionPromise=brPruneImportSnapshotHistory(snapshot);
+    await state.retentionPromise;
+    state.retentionPromise=null;
+  }
+  const wait=BR_IMPORT_PERSIST_INTERVAL_MS-(Date.now()-state.lastWriteAt);
+  if(!force&&state.lastWriteAt&&wait>0){brScheduleImportPersist(snapshot,state,'snapshot',wait);return true}
+  if(state.timer){clearTimeout(state.timer);state.timer=0}
+  state.dirty=false;
+  snapshot.updatedAt=Date.now();snapshot.durable=true;
+  const task=Promise.resolve().then(()=>IDB.irun('put','snapshot:'+snapshot.id,snapshot));
+  state.writePromise=task;
+  try{
+    await task;
+    state.lastWriteAt=Date.now();
+    snapshot.durable=true;
     return true;
   }catch(err){
     snapshot.durable=false;
     if(!snapshot.persistWarning){snapshot.persistWarning=true;applog('scan','取り込み記録の永続保存に失敗しました（実行中の記録は保持）：'+applogVal(err),'w')}
+    state.dirty=true;
     return false;
+  }finally{
+    state.writePromise=null;
+    if(state.dirty)brScheduleImportPersist(snapshot,state,'snapshot',BR_IMPORT_PERSIST_INTERVAL_MS);
   }
 }
-async function brPersistImportProgress(snapshot){
+async function brPersistImportProgress(snapshot,force){
   if(!snapshot||!snapshot.id)return false;
+  const state=brImportPersistState(brImportProgressPersistStates,snapshot);
+  state.dirty=true;
+  if(state.writePromise){
+    if(force){await state.writePromise.catch(()=>false);return brPersistImportProgress(snapshot,true)}
+    brScheduleImportPersist(snapshot,state,'progress',BR_IMPORT_PERSIST_INTERVAL_MS);
+    return true;
+  }
+  const wait=BR_IMPORT_PERSIST_INTERVAL_MS-(Date.now()-state.lastWriteAt);
+  if(!force&&state.lastWriteAt&&wait>0){brScheduleImportPersist(snapshot,state,'progress',wait);return true}
+  if(state.timer){clearTimeout(state.timer);state.timer=0}
+  state.dirty=false;
   snapshot.updatedAt=Date.now();
-  try{await IDB.irun('put','progress:'+snapshot.id,{id:snapshot.id,updatedAt:snapshot.updatedAt,status:snapshot.status,progress:snapshot.progress});return true}
-  catch(err){applog('scan','取り込み進捗の保存を保留：'+applogVal(err),'w');return false}
+  const value={id:snapshot.id,updatedAt:snapshot.updatedAt,status:snapshot.status,progress:snapshot.progress};
+  const task=Promise.resolve().then(()=>IDB.irun('put','progress:'+snapshot.id,value));
+  state.writePromise=task;
+  try{await task;state.lastWriteAt=Date.now();return true}
+  catch(err){applog('scan','取り込み進捗の保存を保留：'+applogVal(err),'w');state.dirty=true;return false}
+  finally{state.writePromise=null;if(state.dirty)brScheduleImportPersist(snapshot,state,'progress',BR_IMPORT_PERSIST_INTERVAL_MS)}
 }
 function brSnapshotSafeClone(value){
   if(value==null)return value;
@@ -8407,14 +8479,14 @@ async function brRecordImportBook(meta){
 async function brBeginImportSnapshot(snapshot){
   window.__brActiveImportSnapshot=snapshot;
   snapshot.status='processing';
-  await brPersistImportSnapshot(snapshot);
-  await brPersistImportProgress(snapshot);
+  await brPersistImportSnapshot(snapshot,true);
+  await brPersistImportProgress(snapshot,true);
   applog('scan','取り込み対象の事前記録 '+snapshot.files.length+'件を保存：'+snapshot.id+(snapshot.durable?'（端末内に保存）':'（実行中のみ保持）'));
 }
 async function brFinishImportSnapshot(snapshot,status){
   if(!snapshot)return;
   snapshot.status=status||'completed';snapshot.completedAt=Date.now();
-  await brPersistImportSnapshot(snapshot);await brPersistImportProgress(snapshot);
+  await brPersistImportSnapshot(snapshot,true);await brPersistImportProgress(snapshot,true);
   applog('scan','事前記録を更新：'+snapshot.id+'・'+snapshot.status+'・対象'+snapshot.files.length+'件・書庫'+snapshot.archives.length+'件・本候補'+snapshot.books.length+'件');
 }
 function brCompareImportSourceMetadata(expected,actual){
@@ -8708,7 +8780,7 @@ window.__onLocalBooksImported=async function(items,fromFolder,autoOverride){
           nextPrefetch=null;
           await brVerifyLoadedSourceFile(it,f);
           await brReadLocalSourceInfo(it);
-          if(!IS_LOW_MEM_DEVICE&&bulk&&!window.__autoScanAbort&&i+1<importJobs.length&&!importJobs[i+1].__rarVolumes&&/\.(epub|rar|cbr)$/i.test(importJobs[i+1].name||'')&&(importJobs[i+1].size||0)<32*1024*1024){const nx=importJobs[i+1];nextPrefetch={uri:nx.uri,p:fetchLocalBookFile({uri:nx.uri,fileName:nx.name,mtime:nx.mtime}).catch(err=>({__err:err}))}}
+          if(BR_IMPORT_PREFETCH_ENABLED&&bulk&&!window.__autoScanAbort&&i+1<importJobs.length&&!importJobs[i+1].__rarVolumes&&/\.(epub|rar|cbr)$/i.test(importJobs[i+1].name||'')&&(importJobs[i+1].size||0)<32*1024*1024){const nx=importJobs[i+1];nextPrefetch={uri:nx.uri,p:fetchLocalBookFile({uri:nx.uri,fileName:nx.name,mtime:nx.mtime}).catch(err=>({__err:err}))}}
           if(f&&f.__err)throw f.__err;
           window.__brExtractPing();
           await brRunWithNoProgressSkip(it.name||'file',25000,async()=>{
@@ -8778,6 +8850,7 @@ window.__onLocalBooksImported=async function(items,fromFolder,autoOverride){
       if(bulk){for(let t=0;t<100&&pending;t++)await new Promise(r=>setTimeout(r,50));$('#welcome').style.display='';document.body.classList.remove('min','reading');$('#ttl').textContent='BookReader'}
     }
   }finally{
+    try{if(typeof shelfFlushNow==='function')shelfFlushNow()}catch(_){}
     window.__bulkImportUiHold=false;
     const snapshotStatus=window.__autoScanAbort?'aborted':(failed?'completed-with-errors':'completed');
     await brFinishImportSnapshot(importSnapshot,snapshotStatus);
@@ -15589,13 +15662,15 @@ async function txtToEpubFile(file){
 function importMany(files){return serialImport(()=>importMany0(files))}
 async function importMany0(files){
   if(!files||!files.length)return;
+  const previousBulkHold=!!window.__bulkImportUiHold;
+  const batchShelfMode=files.length>1&&!previousBulkHold;
+  if(batchShelfMode)window.__bulkImportUiHold=true;
   const previousSnapshot=window.__brActiveImportSnapshot||null;
   const snapshot=brCreateImportSnapshot(Array.from(files),false,false);
-  await brBeginImportSnapshot(snapshot);
   let status='completed';
-  try{return await importManyCore(Array.from(files),snapshot)}
+  try{await brBeginImportSnapshot(snapshot);return await importManyCore(Array.from(files),snapshot)}
   catch(err){status='failed';throw err}
-  finally{if(snapshot.progress.failed)status=status==='failed'?'failed':'completed-with-errors';await brFinishImportSnapshot(snapshot,status);window.__brActiveImportSnapshot=previousSnapshot;window.__brActiveImportSnapshotItemIndex=-1}
+  finally{if(batchShelfMode){try{if(typeof shelfFlushNow==='function')shelfFlushNow()}catch(_){}window.__bulkImportUiHold=previousBulkHold}if(snapshot.progress.failed)status=status==='failed'?'failed':'completed-with-errors';await brFinishImportSnapshot(snapshot,status);window.__brActiveImportSnapshot=previousSnapshot;window.__brActiveImportSnapshotItemIndex=-1}
 }
 async function importManyCore(files,snapshot){
   if(!files.length)return;openIntentKey=null;
@@ -18881,6 +18956,64 @@ html.ui2 #sheet.settings-unified{
     padding-top:28px!important;
   }
 }
+/* === BookReader V7.0.0 — Home layout balance ===
+   Compact section rhythm without changing the system safe area, book data,
+   dock behaviour, or the multi-book focus carousel.
+*/
+html.ui2 #kdHome .kd-sec{
+  margin-top:20px!important;
+  padding-bottom:6px!important;
+}
+html.ui2 #kdHome .kd-row:not(.foc){
+  padding-top:6px!important;
+  padding-bottom:14px!important;
+}
+html.ui2 #kdHome .kd-row.foc:not(:has(> .kd-card:only-child)){
+  padding-bottom:12px!important;
+}
+html.ui2 #kdHome .kd-row.foc + .kd-sec{
+  margin-top:16px!important;
+}
+
+/* A single continue-reading book is a featured item, not an empty carousel.
+   Center it, remove the unused focus-carousel headroom, and keep the same
+   apparent cover size as the former enlarged focus card on tablets/desktops. */
+html.ui2 #kdHome .kd-row.foc:has(> .kd-card:only-child){
+  align-items:flex-start!important;
+  justify-content:center!important;
+  padding:14px var(--lb-pad,24px) 10px!important;
+  gap:0!important;
+  overflow-x:hidden!important;
+  scroll-snap-type:none!important;
+}
+html.ui2 #kdHome .kd-row.foc:has(> .kd-card:only-child) .kd-card{
+  flex:0 0 136px!important;
+  width:136px!important;
+  max-width:136px!important;
+  transform:none!important;
+  scroll-snap-align:none!important;
+  z-index:1!important;
+}
+html.ui2 #kdHome .kd-row.foc:has(> .kd-card:only-child) .kd-t{
+  opacity:1!important;
+}
+@media (min-width:700px) and (min-height:560px){
+  html.ui2 #kdHome .kd-row.foc:has(> .kd-card:only-child) .kd-card{
+    flex-basis:192px!important;
+    width:192px!important;
+    max-width:192px!important;
+  }
+}
+
+/* Reserve only the space needed by the fixed now-reading card and dock on
+   wide screens; the final shelf row remains fully scrollable above them. */
+@media (min-width:700px){
+  html.ui2 body:not(.kd-no-now):not(.col-edit):has(#kdNow.on) #welcome{
+    padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
+/* === /Home layout balance === */
+
 
 </style>
 <script id="brLabsVanilla">
